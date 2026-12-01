@@ -1,0 +1,29 @@
+{
+  "name": "acute-coverage-response-engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:demo": "playwright test --config=playwright.demo.config.js"
+  },
+  "dependencies": {
+    "madden-tokens": "file:vendor/madden-tokens",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@vitejs/plugin-react": "^4.4.1",
+    "jsdom": "^29.1.1",
+    "vite": "^6.3.5",
+    "vitest": "^5.0.3"
+  },
+  "overrides": {
+    "nanoid@>=3 <4": "^3.3.18",
+    "postcss@>=8 <9": "^8.5.23"
+  }
+}

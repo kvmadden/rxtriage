@@ -1,0 +1,10 @@
+.DS_Store
+.claude/worktrees/
+*.log
+node_modules/
+.vercel/
+.env*.local
+dist/
+test-results/
+playwright-report/
+work/

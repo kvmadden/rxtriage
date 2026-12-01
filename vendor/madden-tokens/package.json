@@ -1,0 +1,11 @@
+{
+  "name": "madden-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./design": "./src/design.js",
+    "./accents": "./src/accents.js",
+    "./ui/accent": "./src/ui/accent.js"
+  }
+}
