@@ -1,6 +1,6 @@
 # RxTriage
 
-Live: [triage.kvmadden.com](https://triage.kvmadden.com/). The demo is at [triage.kvmadden.com/demo/](https://triage.kvmadden.com/demo/).
+Live workbench: [kvmadden.com/triage](https://kvmadden.com/triage)
 
 When a pharmacist calls out at the last minute, someone has to decide who to call first and defend that choice later. RxTriage ranks the people who could cover the shift, shows the reason behind every score, and logs each call until the shift is covered.
 
