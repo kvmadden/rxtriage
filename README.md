@@ -33,6 +33,14 @@ The rules live in one file, `src/engine/rx-skin.js`, and the screen reads them f
 
 These weights are design choices for the demo, not values measured in a real pharmacy. A pilot would compare how often the first call reaches someone who covers, and how evenly coverage spreads across the team, against the current way of choosing who to call.
 
+## Sensitivity, circadian safety floor, and fairness diagnostics
+
+`src/engine/counterfactual.js` pairs pure operations-research diagnostics with `scorePool` without changing the ranked call order:
+
+- **Counterfactual rank-flip sensitivity (`analyzeCoveragePool`).** Computes the exact minimum threshold deltas in hours of rest, rolling callout count, or travel minutes required for each active challenger to overtake `#1`, respecting lexicographic member-id tie breaking.
+- **Circadian acute-fatigue floor (`evaluateCircadianFatigue`).** Flags turnarounds shorter than `8` hours as hard safety alerts and evaluates a convex exponential fatigue curve across the `8` to `10` hour caution band.
+- **Rolling callout-burden Gini (`computeCalloutBurdenGini`, `computeGiniCoefficient`).** Quantifies Lorenz concentration (`0` to `1`, raw and finite-sample normalized) over the seven-day callout window so dispatchers can see when acute shift scrambles concentrate on the same floaters.
+
 ## Run it locally
 
 ```sh
