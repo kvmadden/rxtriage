@@ -2,15 +2,15 @@
 
 Live workbench: [kvmadden.com/triage](https://kvmadden.com/triage)
 
-When a pharmacist calls out at the last minute, someone has to decide who to call first and defend that choice later. RxTriage ranks the people who could cover the shift, shows the reason behind every score, and logs each call until the shift is covered.
+When a pharmacist calls out at the last minute, someone has to decide who to call first and defend that choice later. RxTriage suggests a call order, shows availability and scheduling constraints, and logs each call until the shift is covered.
 
 The pharmacy, the people and the schedule are fictional (Madden Mart). Candidates appear as "Pharmacist on file N", and no real names, stores or schedules are used.
 
 ## What it does
 
-- **Ranks the pool.** Every candidate starts from the same score. Each rule adds or subtracts a stated amount, so the total is never a black box.
-- **Shows why.** "Why this score" lists each adjustment. "Not available" lists hard exclusions (already scheduled in the window, or time off that overlaps it) with the reason.
-- **Logs the calls.** Log call records No answer, Declined or Will cover. A decline lowers that candidate's score for the day. A confirmed cover closes the callout and stops further calls.
+- **Suggests whom to call.** The first line highlights a scheduling constraint or a useful availability detail. Review short rest or recent extra shifts before calling.
+- **Shows why.** "Check details" shows the facts. "How the list is ordered" reveals the starting points, adjustments and total for anyone who wants to audit the order. "Not available" lists hard exclusions (already scheduled in the window, or time off that overlaps it) with the reason.
+- **Logs the calls.** Log call records No answer, Declined or Will cover. A decline removes that candidate from this callout. A confirmed cover closes the callout and stops further calls.
 - **Leaves the decision with a person.** The ranking is advice. The person making the calls stays responsible for the choice.
 
 ## The scoring rules

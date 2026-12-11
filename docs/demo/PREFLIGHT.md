@@ -10,7 +10,7 @@
 
 ## During the demo
 
-- Open one score explanation and point to its starting value, reasons and total.
+- Open Check details. Confirm that rest, availability and recent coverage appear without point totals. Verify the optional calculation under How the list is ordered.
 - Open Not available to explain hard exclusions.
 - Log one contact outcome and show the updated call log.
 - Use Reset demo before repeating the sequence.

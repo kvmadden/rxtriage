@@ -34,7 +34,7 @@ test("does not read or write browser storage during the demo path", async ({ pag
 
   await openDemo(page);
   await page.getByRole("button", { name: "Not available" }).click();
-  await page.locator(".candidate-row").first().getByRole("button", { name: "Why this score" }).click();
+  await page.locator(".candidate-row").first().getByRole("button", { name: "Check details" }).click();
   await page.locator(".candidate-row").first().getByRole("button", { name: "Log call" }).click();
   await page.getByRole("button", { name: "No answer" }).first().click();
   await page.getByRole("button", { name: "Reset demo" }).click();

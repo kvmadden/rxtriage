@@ -99,42 +99,52 @@ function Header({ demo, label, resetDemo }) {
   );
 }
 
-function ScoreReasons({ result, defaultExpanded = false }) {
-  const [expanded, setExpanded] = useState(defaultExpanded);
-  const lead = result.reasons[0];
+function CoverageReasons({ result }) {
+  const [expanded, setExpanded] = useState(false);
+  // Lead with the constraint someone should verify before calling. The engine
+  // still owns the order of the pool and every input to the calculation.
+  const lead = result.reasons.find((reason) => reason.signalId === "quickTurnaround")
+    ?? result.reasons.find((reason) => reason.delta < 0)
+    ?? result.reasons.find((reason) => reason.signalId === "activeAvailability")
+    ?? result.reasons[0];
   return (
     <div className="reason-block">
       <div className="reason-summary">
-      <p className="lead-reason">{lead?.text ?? "No adjustments. Ready for a call."}</p>
-      {result.reasons.length > 0 && (
-        <button
-          className="text-button reason-toggle"
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((value) => !value)}
-        >
-          {expanded ? "Hide score detail" : "Why this score"}
-        </button>
-      )}
+        <p className="lead-reason">{lead?.text ?? "Confirm availability for this shift."}</p>
+        {lead && (
+          <button
+            className="text-button reason-toggle"
+            type="button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {expanded ? "Hide details" : "Check details"}
+          </button>
+        )}
       </div>
       {expanded && (
         <div className="reason-detail">
-          <div className="reason-line reason-start">
-            <span>Starting score</span>
-            <strong>{result.startingScore}</strong>
-          </div>
-          {result.reasons.map((entry) => (
-            <div className="reason-line" key={entry.signalId}>
-              <span>{entry.text}</span>
-              <strong className={entry.delta < 0 ? "delta-negative" : "delta-positive"}>
-                {entry.delta > 0 ? "+" : ""}{entry.delta}
-              </strong>
+          <ul className="factor-list">
+            {result.reasons.map((entry) => <li key={entry.signalId}>{entry.text}</li>)}
+          </ul>
+          <details className="order-calculation">
+            <summary className="text-button">How the list is ordered</summary>
+            <p className="guide-note">Points sort the suggested calls. You choose whom to contact.</p>
+            <div className="reason-line reason-start">
+              <span>Starting points</span>
+              <strong>{result.startingScore}</strong>
             </div>
-          ))}
-          <div className="reason-line reason-total">
-            <span>Total</span>
-            <strong>{result.score}</strong>
-          </div>
+            {result.reasons.map((entry) => (
+              <div className="reason-line" key={entry.signalId}>
+                <span>{entry.text}</span>
+                <strong>{entry.delta > 0 ? "+" : ""}{entry.delta}</strong>
+              </div>
+            ))}
+            <div className="reason-line reason-total">
+              <span>Total</span>
+              <strong>{result.score}</strong>
+            </div>
+          </details>
         </div>
       )}
     </div>
@@ -164,7 +174,7 @@ function CallActions({ candidate, disabled, covering, onOutcome }) {
   );
 }
 
-function CandidateRow({ candidate, result, disabled, calls, onOutcome, showMath = false }) {
+function CandidateRow({ candidate, result, disabled, calls, onOutcome }) {
   const covering = result.state === "covering";
   const lastCall = calls[calls.length - 1];
   const rowClass = ["candidate-row", covering ? "candidate-covering" : "", disabled && !covering ? "candidate-closed" : ""].filter(Boolean).join(" ");
@@ -181,11 +191,7 @@ function CandidateRow({ candidate, result, disabled, calls, onOutcome, showMath 
           {!covering && lastCall && <span className="call-cue">{lastCall.outcomeLabel} at {lastCall.time}</span>}
         </div>
         <p className="candidate-home">{candidate.homeStore.label}, {candidate.homeStore.city}</p>
-        <ScoreReasons result={result} defaultExpanded={showMath} />
-      </div>
-      <div className="candidate-score">
-        <span className="score-label">Score</span>
-        <strong>{result.score}</strong>
+        <CoverageReasons result={result} />
       </div>
       <div className="candidate-action">
         <CallActions candidate={candidate} disabled={disabled} covering={covering} onOutcome={(outcome) => onOutcome(candidate.id, outcome)} />
@@ -274,66 +280,38 @@ function CallLog({ entries, candidates, callout }) {
   );
 }
 
-function formatDelta(value) {
-  return value > 0 ? `+${value}` : `\u2212${Math.abs(value)}`;
-}
+const guideRows = [
+  ["activeAvailability", "Available for the full shift"],
+  ["quickTurnaround", `Under ${rxSkin.minimumRestHours} hours between shifts`],
+  ["recentCoverageBurden", `Extra shifts covered in the last ${rxSkin.coverageWindowDays} days`],
+  ["weeklyHours", "Projected hours this week"],
+  ["splitShift", "Another shift earlier today"],
+  ["declinedToday", "An earlier decline today"],
+  ["lightWeek", "Room in this week’s schedule"],
+  ["storeFamiliarity", "Experience at this store"],
+].filter(([id]) => rxSkin.signals[id].enabled);
 
-const guideRows = (() => {
-  const { signals } = rxSkin;
-  const tiers = rxSkin.weeklyHourTiers.map((tier) => tier.delta);
-  const steps = (values) => values.map(formatDelta).join(" / ");
-  return [
-    { id: "storeFamiliarity", label: "Knows this store", value: formatDelta(signals.storeFamiliarity.delta), tone: "up" },
-    { id: "activeAvailability", label: "Free for the full shift", value: formatDelta(signals.activeAvailability.delta), tone: "up" },
-    { id: "lightWeek", label: "Lighter week", value: formatDelta(signals.lightWeek.delta), tone: "up" },
-    { id: "recentCoverageBurden", label: `Covered 1 or 2+ callouts in ${rxSkin.coverageWindowDays} days`, value: steps([signals.recentCoverageBurden.one, signals.recentCoverageBurden.twoOrMore]), tone: "down" },
-    { id: "quickTurnaround", label: `Under ${rxSkin.minimumRestHours} hours of rest`, value: formatDelta(signals.quickTurnaround.delta), tone: "down" },
-    { id: "weeklyHours", label: `Projected ${[...rxSkin.weeklyHourTiers].reverse().map((tier) => `${tier.minimum}+`).join(" or ")} hours`, value: steps([...tiers].reverse()), tone: "down" },
-    { id: "splitShift", label: "Worked elsewhere today", value: formatDelta(signals.splitShift.delta), tone: "down" },
-    { id: "declinedToday", label: "Declined today", value: formatDelta(signals.declinedToday.delta), tone: "down" },
-  ].filter((row) => signals[row.id].enabled);
-})();
-
-function ScoreGuide({ defaultOpen = true, previewCount = null }) {
-  const [open, setOpen] = useState(defaultOpen);
+function CoverageGuide({ previewCount = null, covered = false }) {
   const [showAllRows, setShowAllRows] = useState(previewCount === null);
   const rows = showAllRows ? guideRows : guideRows.slice(0, previewCount);
-  if (!open) {
-    return (
-      <section className="panel score-guide score-guide-closed" aria-label="What moves a score">
-        <button className="disclosure-button guide-toggle" type="button" aria-expanded="false" onClick={() => setOpen(true)}>
-          <span>What moves a score</span>
-          <span className="disclosure-count">Starts at {rxSkin.startingScore}</span>
-          <span className="disclosure-caret" aria-hidden="true">+</span>
-        </button>
-      </section>
-    );
-  }
   return (
-    <section className="panel score-guide" aria-labelledby="guide-title">
+    <section className="panel coverage-guide" aria-labelledby="guide-title">
       <div className="panel-heading">
         <div>
-          <p className="eyebrow">The math</p>
-          <h2 id="guide-title">What moves a score</h2>
+          <p className="eyebrow">Coverage checks</p>
+          <h2 id="guide-title">{covered ? "Scheduling factors" : "Before you call"}</h2>
         </div>
-        <span className="count-pill">Starts at {rxSkin.startingScore}</span>
       </div>
       <ul className="guide-list">
-        {rows.map((row) => (
-          <li key={row.id}>
-            <span className={`guide-dot guide-${row.tone}`} aria-hidden="true" />
-            <span>{row.label}</span>
-            <strong>{row.value}</strong>
-          </li>
-        ))}
+        {rows.map(([id, label]) => <li key={id}>{label}</li>)}
       </ul>
       {!showAllRows && (
         <button className="text-button guide-more" type="button" onClick={() => setShowAllRows(true)}>
-          Show all {guideRows.length} signals
+          Show all {guideRows.length} checks
         </button>
       )}
       {showAllRows && (rxSkin.signals.alreadyScheduled.enabled || rxSkin.signals.timeOff.enabled) && (
-        <p className="guide-note">Already scheduled or on time off? Not ranked at all. Logistics only, never character.</p>
+        <p className="guide-note">Overlapping shifts and time off remove a pharmacist from the call list.</p>
       )}
     </section>
   );
@@ -349,11 +327,8 @@ function DemoBoard({ demo, state, onReset, onOutcome, look, label, showcase }) {
   const [showAll, setShowAll] = useState(false);
   const orderedRows = covering ? [covering, ...active] : active;
   // One focal point: the best few calls. The rest wait behind one control.
-  // Desktop shows as many calls as the window holds. The covering pharmacist's
-  // math takes about two rows of space in the showcase.
   const fits = Math.max(2, Math.min(6, Math.floor((viewportHeight - 470) / 98)));
-  const showMath = showcase && covered && !phone;
-  const limit = phone ? (covered ? 1 : 2) : showMath ? Math.max(2, fits - 2) : fits;
+  const limit = covered ? 1 : phone ? 2 : fits;
   const visibleRows = showAll ? orderedRows : orderedRows.slice(0, limit);
   const hiddenCount = orderedRows.length - visibleRows.length;
 
@@ -396,7 +371,7 @@ function DemoBoard({ demo, state, onReset, onOutcome, look, label, showcase }) {
             <section className="shortlist" aria-labelledby="shortlist-title">
               <div className="section-heading">
                 <div>
-                  <p className="eyebrow">Ranked coverage pool</p>
+                  <p className="eyebrow">{covered ? "Call list closed" : "Suggested call order"}</p>
                   <h2 id="shortlist-title">Who can cover</h2>
                 </div>
                 <span className="count-pill">{active.length} available{covering ? " · 1 covering" : ""}</span>
@@ -404,7 +379,7 @@ function DemoBoard({ demo, state, onReset, onOutcome, look, label, showcase }) {
               <div className="candidate-list">
                 {visibleRows.map((result) => {
                   const candidate = state.pool.find((person) => person.id === result.memberId);
-                  return <CandidateRow candidate={candidate} result={result} disabled={covered} showMath={showMath && result.state === "covering"} calls={state.callLog.filter((entry) => entry.memberId === result.memberId)} onOutcome={onOutcome} key={result.memberId} />;
+                  return <CandidateRow candidate={candidate} result={result} disabled={covered} calls={state.callLog.filter((entry) => entry.memberId === result.memberId)} onOutcome={onOutcome} key={result.memberId} />;
                 })}
                 {hiddenCount > 0 && (
                   <button className="disclosure-button more-button" type="button" onClick={() => setShowAll(true)}>
@@ -418,7 +393,7 @@ function DemoBoard({ demo, state, onReset, onOutcome, look, label, showcase }) {
             </section>
             <aside className="right-rail">
               <CallLog entries={state.callLog} candidates={state.pool} callout={state.callout} />
-              {!phone && <ScoreGuide key={covered ? "covered" : "open"} previewCount={covered && viewportHeight < 960 ? 4 : null} />}
+              {!phone && <CoverageGuide covered={covered} key={covered ? "covered" : "open"} previewCount={covered && viewportHeight < 960 ? 4 : null} />}
             </aside>
           </div>
           <footer className="screen-footer"><span>Human chooses who to call</span><span>All demo activity stays in this tab</span></footer>
@@ -428,10 +403,10 @@ function DemoBoard({ demo, state, onReset, onOutcome, look, label, showcase }) {
           <div className="empty-state-text">
             <p className="eyebrow">Coverage response</p>
             <h1>Ready when a shift opens.</h1>
-            <p className="empty-state-copy">Start with the callout. See who is available, why they rank where they do, and what happened after each call.</p>
+            <p className="empty-state-copy">Start with the callout. Check availability, compare schedules and keep track of each call.</p>
             <a className="button button-primary empty-demo-link" href="/demo/">Open the fictional demo</a>
           </div>
-          <ScoreGuide key={phone ? "phone" : "wide"} previewCount={phone ? 4 : null} />
+          <CoverageGuide key={phone ? "phone" : "wide"} previewCount={phone ? 4 : null} />
         </div>
       )}
     </main>

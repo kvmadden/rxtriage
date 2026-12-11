@@ -55,9 +55,23 @@ test("runs the callout, reasons and contact sequence", async ({ page }, testInfo
   const firstRow = page.locator(".candidate-row").first();
   await page.screenshot({ path: join(screenshotRoot, `beat1-ledger-${viewport}.png`) });
 
-  const scoreBefore = await firstRow.locator(".candidate-score strong").innerText();
-  await firstRow.getByRole("button", { name: "Why this score" }).click();
+  await expect(firstRow).toHaveAttribute("data-member-id", "cast-person-3");
+  await expect(page.locator(".candidate-score")).toHaveCount(0);
+  await expect(page.locator(".workspace")).not.toContainText(/score|points/i);
+  await expect(firstRow.locator(".lead-reason")).toContainText(/rest before this shift/);
+  const scoreBefore = "73"; // The fixed example still evaluates to 72 − 12 + 3 + 6 + 4.
+  await firstRow.getByRole("button", { name: "Check details" }).click();
   await expect(firstRow.locator(".reason-detail")).toBeVisible();
+  await expect(firstRow.locator(".factor-list li")).toHaveText([
+    "Only 7 hours of rest before this shift",
+    "24 hours scheduled this week, with room to cover",
+    "Worked at this store 2 times",
+    "Availability covers the full shift window",
+  ]);
+  await expect(firstRow.locator(".reason-total")).toBeHidden();
+  await page.screenshot({ path: join(screenshotRoot, `beat2-ledger-${viewport}.png`), fullPage: true });
+  await firstRow.getByText("How the list is ordered").click();
+  await expect(firstRow.locator(".reason-total")).toBeVisible();
   const startingScore = Number(await firstRow.locator(".reason-start strong").innerText());
   const deltas = await firstRow.locator(".reason-line:not(.reason-start):not(.reason-total) strong").allInnerTexts();
   const displayedTotal = Number(await firstRow.locator(".reason-total strong").innerText());
@@ -65,15 +79,19 @@ test("runs the callout, reasons and contact sequence", async ({ page }, testInfo
   expect(Number.isFinite(displayedMath)).toBe(true);
   expect(displayedMath).toBe(displayedTotal);
   expect(displayedTotal).toBe(Number(scoreBefore));
-  await page.screenshot({ path: join(screenshotRoot, `beat2-ledger-${viewport}.png`), fullPage: true });
+  await page.screenshot({ path: join(screenshotRoot, `calculation-${viewport}.png`), fullPage: true });
 
-  await firstRow.getByRole("button", { name: "Hide score detail" }).click();
+  await firstRow.getByRole("button", { name: "Hide details" }).click();
   await firstRow.getByRole("button", { name: "Log call" }).click();
   await expect(firstRow.getByRole("button", { name: "No answer" })).toBeFocused();
   await firstRow.getByRole("button", { name: "No answer" }).click();
   await expect(page.locator(".call-log-panel")).toContainText("No answer");
-  await expect(firstRow.locator(".candidate-score strong")).toHaveText(scoreBefore);
   await expect(page.locator(`#log-${await firstRow.getAttribute("data-member-id")}`)).toBeFocused();
+  await firstRow.getByRole("button", { name: "Check details" }).click();
+  await expect(firstRow.locator(".reason-total")).toBeHidden();
+  await firstRow.getByText("How the list is ordered").click();
+  await expect(firstRow.locator(".reason-total strong")).toHaveText(scoreBefore);
+  await firstRow.getByRole("button", { name: "Hide details" }).click();
 
   const nextRow = page.locator(".candidate-row").nth(1);
   const declinedMemberId = await nextRow.getAttribute("data-member-id");
@@ -158,7 +176,7 @@ test("resets the log and open panels in one click", async ({ page }) => {
   await openDemo(page);
   await page.getByRole("button", { name: "Not available" }).click();
   const firstRow = page.locator(".candidate-row").first();
-  await firstRow.getByRole("button", { name: "Why this score" }).click();
+  await firstRow.getByRole("button", { name: "Check details" }).click();
   await firstRow.getByRole("button", { name: "Log call" }).click();
   await expect(firstRow.getByRole("button", { name: "No answer" })).toBeFocused();
   await firstRow.getByRole("button", { name: "No answer" }).click();

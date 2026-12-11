@@ -140,7 +140,7 @@ for (const beat of ["initial", "reasons", "outcomes", "covered"]) {
     await openDemo(page);
     const firstRow = page.locator(".candidate-row").first();
     if (beat === "reasons") {
-      await firstRow.getByRole("button", { name: "Why this score" }).click();
+      await firstRow.getByRole("button", { name: "Check details" }).click();
     } else if (beat === "outcomes" || beat === "covered") {
       await firstRow.getByRole("button", { name: "Log call" }).click();
       if (beat === "covered") {
@@ -265,7 +265,7 @@ for (const [width, height] of [[430, 745], [390, 664], [375, 548]]) {
           .map((element) => element.textContent.trim()),
       ),
     );
-    expect(clipped, "numbered candidate names and score reasons must not lose their distinguishing text").toEqual([]);
+    expect(clipped, "numbered candidate names and coverage details must not lose their distinguishing text").toEqual([]);
 
     // Measure, scroll and measure again in one synchronous step. A static
     // header moves up by exactly the scroll distance. A sticky one would not.

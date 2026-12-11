@@ -4,13 +4,13 @@ Status: selected by Kevin on 2026-09-30. Targets are 1440×900 and 1280×720.
 
 ## Composition
 
-The screen uses a quiet ledger surface. A compact header carries the Triage mark, the fixed fictional-data label and Reset demo. The main area gives the callout and ranked pool the primary column, with score explanations and contact history in the supporting column. The call log stays adjacent to the shortlist so each contact result can be followed immediately.
+The screen uses a quiet ledger surface. A compact header carries the Triage mark, the fixed fictional-data label and Reset demo. The main area gives the callout and ranked pool the primary column, with coverage checks and contact history in the supporting column. The call log stays adjacent to the shortlist so each contact result can be followed immediately.
 
 ## Visual hierarchy
 
 - Keep candidate rows neutral. Use the Triage accent for the brand and the open callout status.
-- Keep rank and score legible without turning each candidate into an alert.
-- Reveal the score breakdown on request. Preserve the shared baseline, individual reasons and total together.
+- Use row numbers for suggested call order. Lead with the scheduling facts. Keep point totals out of default views, including the showcase.
+- Show the facts in Check details. Reveal the calculation only on request. Preserve the shared baseline, individual reasons and total together.
 - Keep hard exclusions collapsed until requested, with each excluded person and reason available in the panel.
 - Use the page's available vertical space so the callout and first three ranked rows fit at 1280×720.
 - Keep the demo label and reset control in the header while the page scrolls.

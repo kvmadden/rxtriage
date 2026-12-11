@@ -8,7 +8,11 @@ test("showcase fills a 1600 by 1000 frame with the covered scramble", async ({ p
   await expect(page.getByRole("heading", { name: "Coverage confirmed" })).toBeVisible();
   await expect(page.locator(".candidate-covering")).toBeVisible();
   await expect(page.locator(".log-list li")).toHaveCount(3);
-  await expect(page.locator(".score-guide")).toBeVisible();
+  await expect(page.locator(".coverage-guide")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Scheduling factors" })).toBeVisible();
+  await expect(page.locator(".reason-detail, .candidate-score")).toHaveCount(0);
+  await expect(page.locator(".candidate-row")).toHaveCount(1);
+  await expect(page.locator(".workspace")).not.toContainText(/score|points/i);
   const size = await page.evaluate(() => ({
     scrollHeight: document.documentElement.scrollHeight,
     scrollWidth: document.documentElement.scrollWidth,
